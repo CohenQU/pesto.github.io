@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="PESTO: Training LLMs to Guide Research by Studying Previous AI Research Papers.">
+  <meta property="og:title" content="PESTO: Training LLMs to Guide Research">
+  <meta property="og:description" content="Paper-Extracted Surrogate Task Optimization: learning research decisions from scientific papers.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://cohenqu.github.io/pesto.github.io/">
+  <meta property="og:image" content="https://cohenqu.github.io/pesto.github.io/static/images/teaser.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <title>PESTO</title>
+  <link href="https://fonts.googleapis.com/css?family=Google+Sans%7CNoto+Sans%7CCastoro" rel="stylesheet">
+  <link rel="stylesheet" href="static/css/bulma.min.css">
+  <link rel="stylesheet" href="static/css/template.css">
+  <link rel="stylesheet" href="static/css/index.css">
+  <script src="static/js/index.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <main id="main">
+    <!-- Header structure and classes reused from the MRT / RLAD template. -->
+    <section class="hero">
+      <div class="hero-body">
+        <div class="container is-max-desktop">
+          <div class="columns is-centered">
+            <div class="column has-text-centered">
+              <h1 class="title is-2 publication-title">Training LLMs to Guide Research by Studying Previous AI Research Papers</h1>
+              <div class="is-size-5 publication-authors">
+                <span class="author-block"><a href="https://cohenqu.github.io/">Yuxiao Qu<sup>1,2</sup></a>,</span>
+                <span class="author-block">David Acuna<sup>2</sup>,</span>
+                <span class="author-block">Jan Kautz<sup>2</sup>,</span>
+                <span class="author-block"><a href="https://aviralkumar2907.github.io/">Aviral Kumar<sup>1,2,*</sup></a>,</span>
+                <span class="author-block"><a href="https://www.cs.cmu.edu/~rsalakhu/">Ruslan Salakhutdinov<sup>1,*</sup></a></span>
+              </div>
+              <div class="is-size-5 publication-authors affiliations">
+                <span class="author-block"><sup>1</sup>Carnegie Mellon University</span>
+                <span class="author-block"><sup>2</sup>NVIDIA</span>
+              </div>
+              <p class="is-size-6 author-note">* Equal advising. Work done during an internship at NVIDIA.</p>
+              <div class="column has-text-centered">
+                <div class="publication-links">
+                  <!-- Replace this placeholder with an arXiv anchor when available. -->
+                  <span class="link-block"><button type="button" class="button is-normal is-rounded is-dark" disabled>arXiv (coming soon)</button></span>
+                  <span class="link-block"><a class="external-link button is-normal is-rounded is-dark" href="https://huggingface.co/collections/CMU-AIRe/pesto"><span class="icon"><img src="static/images/hf-logo.svg" width="20" height="20" alt=""></span><span>Hugging Face</span></a></span>
+                  <span class="link-block"><a class="external-link button is-normal is-rounded is-dark" href="https://huggingface.co/spaces/CMU-AIRe/PESTO-Graph-Explorer">Graph Explorer</a></span>
+                  <span class="link-block"><a class="external-link button is-normal is-rounded is-dark" href="https://app.notion.com/p/Can-We-Train-AI-to-Make-Better-Research-Decisions-PESTO-4261951bd76781518c07e12ad2571461">Blog</a></span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="hero teaser">
+      <div class="container is-max-desktop">
+        <div class="hero-body">
+          <figure>
+            <a href="static/images/teaser.png" target="_blank" rel="noopener"><img src="static/images/teaser.png" width="5596" height="2213" alt="PESTO constructs focused research tasks from paper dependency graphs, then trains with supervised fine-tuning and rubric-guided reinforcement learning." fetchpriority="high"></a>
+            <figcaption><b>Paper-Extracted Surrogate Task Optimization (PESTO).</b> We turn scientific papers into focused research-decision tasks, such as identifying gaps, proposing methods, and designing experiments. SFT followed by rubric-guided RL improves research guidance without using research execution as the training reward.</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="section hero is-light" id="abstract">
+      <div class="container is-max-desktop">
+        <div class="columns is-centered has-text-centered">
+          <div class="column is-four-fifths">
+            <h2 class="title is-3">Abstract</h2>
+            <div class="content has-text-justified"><p>Training language models to make progress on open-ended research problems is difficult because useful feedback is hard to predictably attribute to individual research decisions, such as proposing an idea, developing a method, or designing an experiment. Directly specifying rewards for such intermediate decisions can also become overly prescriptive, narrowing what counts as a promising strategy to make progress. In AI research, even obtaining sufficient reliable, not noisy feedback is quite expensive. We introduce PESTO, or “Paper-Extracted Surrogate Task Optimization,” an approach for improving a model’s ability to provide research guidance by learning from focused research tasks from scientific papers. We decompose papers into connected decisions such as identifying literature gaps, proposing methods, designing experiments, and interpreting results, and turn them into shorter-horizon problems with criterion-level rubric rewards. Applying this construction across many papers makes individual decisions easier to evaluate while drawing supervision from a broad range of published research approaches. We train a 27B-parameter model with SFT followed by RL on tasks derived from ICML, ICLR, NeurIPS, and arXiv papers on AI/ML. Training improves performance on held-out research tasks and transfers to more open-ended settings where proposed ideas need to be implemented and evaluated. PESTO improves downstream research outcomes and shows qualitative evidence of broader exploration. In a case study, it develops an extension that improves upon the reproduced baseline of an ICML 2026 oral paper excluded from our training corpus.</p></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="method">
+      <div class="container is-max-desktop">
+        <h2 class="title is-3">From Papers to Research Tasks</h2>
+        <div class="content has-text-justified">
+          <p>PESTO represents a paper as a dependency graph of research components. Connected nodes provide context and answer evidence for self-contained questions. Each question receives ten individually checkable rubric criteria, refined using responses from multiple models.</p>
+          <p>The paper reports <b>336,840 question–rubric records from 10,596 papers</b>. Starting from Qwen3.6-27B, we perform supervised fine-tuning on tasks from one half of the papers, then reinforcement learning on the other half. The reward is the fraction of rubric criteria satisfied.</p>
+        </div>
+        <p class="panel-instructions">Click a stage below to explore a KnowFormer paper graph, source passages, generated question, and rubric refinement.</p>
+        <iframe id="method-frame" class="interactive-frame method-frame" src="static/interactive/paper-to-practice.html" title="KnowFormer paper graph and rubric walkthrough" loading="lazy"></iframe>
+        <p class="figure-caption">This example uses released task <code>p001</code>, with 51 graph nodes and 60 dependencies. Four of ten rubric criteria were rewritten. <a href="static/interactive/paper-to-practice.html" target="_blank" rel="noopener">Open the interactive figure in a separate tab.</a></p>
+      </div>
+    </section>
+
+    <section class="section" id="results">
+      <div class="container is-max-desktop">
+        <h2 class="title is-3">Research Question Answering</h2>
+        <div class="content has-text-justified"><p>PESTO improves mean rubric satisfaction from <b>41.02% to 54.02%</b> on held-out research questions, with gains across all six research-decision categories. SFT alone and continued pretraining do not improve average performance; rubric-guided RL produces the gains.</p></div>
+        <div class="table-container">
+          <table class="table is-fullwidth results-table">
+            <caption>Mean rubric satisfaction (%). Higher is better.</caption>
+            <thead><tr><th scope="col">Research decision</th><th scope="col">Qwen3.6-27B</th><th scope="col">PESTO</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Research direction → idea</th><td>29.32</td><td><b>42.14</b></td></tr>
+              <tr><th scope="row">Literature → gap</th><td>45.84</td><td><b>60.34</b></td></tr>
+              <tr><th scope="row">Problem/gap → method</th><td>43.32</td><td><b>56.15</b></td></tr>
+              <tr><th scope="row">Method → experiments</th><td>33.60</td><td><b>48.64</b></td></tr>
+              <tr><th scope="row">Results → analysis</th><td>43.65</td><td><b>55.32</b></td></tr>
+              <tr><th scope="row">Mixed context</th><td>43.09</td><td><b>54.73</b></td></tr>
+              <tr class="pesto-row"><th scope="row">Overall average</th><td>41.02</td><td><b>54.02</b></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="figure-caption">Scores measure the fraction of criteria satisfied, not the percentage of problems fully solved. The overall score is the paper’s reported aggregate, not a simple average of the six categories.</p>
+        <details class="full-results">
+          <summary>Full results, including training ablations and API models</summary>
+          <div class="table-container">
+            <table class="table is-fullwidth results-table full-results-table">
+              <caption>Paper-reported results from the main QA table in Section 4.</caption>
+              <thead><tr><th scope="col">Model / recipe</th><th scope="col">Direction → idea</th><th scope="col">Literature → gap</th><th scope="col">Gap → method</th><th scope="col">Method → experiments</th><th scope="col">Results → analysis</th><th scope="col">Mixed</th><th scope="col">Average</th></tr></thead>
+              <tbody>
+              <tr><th scope="row">Qwen3.6-27B base</th><td>29.32</td><td>45.84</td><td>43.32</td><td>33.60</td><td>43.65</td><td>43.09</td><td>41.02</td></tr>
+              <tr><th scope="row">Continued pretraining</th><td>29.86</td><td>42.97</td><td>42.51</td><td>35.68</td><td>42.18</td><td>39.71</td><td>40.30</td></tr>
+              <tr><th scope="row">SFT (Qwen)</th><td>25.24</td><td>34.50</td><td>36.59</td><td>28.78</td><td>36.44</td><td>33.46</td><td>34.16</td></tr>
+              <tr><th scope="row">SFT + RL (PaperGym data)</th><td>38.84</td><td>51.02</td><td>50.41</td><td>44.46</td><td>49.53</td><td>51.23</td><td>48.75</td></tr>
+              <tr><th scope="row">RL only (compute-matched)</th><td>40.48</td><td>58.59</td><td>52.87</td><td>44.41</td><td>48.63</td><td>52.30</td><td>50.97</td></tr>
+              <tr class="pesto-row"><th scope="row">PESTO (SFT + RL)</th><td>42.14</td><td>60.34</td><td>56.15</td><td>48.64</td><td>55.32</td><td>54.73</td><td>54.02</td></tr>
+              <tr><th scope="row">RL only (data-matched)</th><td>43.02</td><td>61.52</td><td>56.45</td><td>46.50</td><td>54.11</td><td>53.83</td><td>53.66</td></tr>
+              <tr><th scope="row">SFT (Gemini)</th><td>14.13</td><td>17.75</td><td>20.42</td><td>19.17</td><td>20.32</td><td>17.64</td><td>19.40</td></tr>
+              <tr><th scope="row">Qwen3.6-35B-A3B</th><td>25.12</td><td>40.46</td><td>39.53</td><td>31.62</td><td>42.82</td><td>37.94</td><td>37.65</td></tr>
+              <tr><th scope="row">GPT-5.5</th><td>41.12</td><td>58.87</td><td>58.05</td><td>40.17</td><td>52.54</td><td>51.06</td><td>52.65</td></tr>
+              <tr><th scope="row">Gemini 3.5 Flash</th><td>39.88</td><td>53.10</td><td>51.45</td><td>43.47</td><td>50.42</td><td>49.25</td><td>49.15</td></tr>
+              <tr><th scope="row">Gemini 3.1 Pro</th><td>36.41</td><td>45.20</td><td>47.69</td><td>36.91</td><td>46.97</td><td>42.51</td><td>44.45</td></tr>
+              <tr><th scope="row">Claude Opus 4.8</th><td>50.07</td><td>61.89</td><td>54.62</td><td>48.22</td><td>48.82</td><td>52.88</td><td>52.71</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <section class="section" id="downstream">
+      <div class="container is-max-desktop">
+        <h2 class="title is-3">Downstream Research Guidance</h2>
+        <div class="content has-text-justified"><p>To test whether these gains transfer to implemented research, the advising model proposes changes in natural language and a fixed Codex implementer turns them into code. On seven selected MLS-Bench and NatureBench task families, PESTO improves the mean score on six and the best score on all seven relative to Qwen3.6-27B.</p></div>
+        <figure>
+          <a href="static/images/mlsbench_naturebench_performance.png" target="_blank" rel="noopener"><img src="static/images/mlsbench_naturebench_performance.png" width="2048" height="687" alt="Mean and maximum results across eight proposals on four MLS-Bench and three NatureBench tasks." loading="lazy"></a>
+          <figcaption>Light bars show mean scores across eight proposals; dark extensions reach the maximum. Compare scores within each task. For NatureBench, 1.0 matches the paper-reported reference.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="section" id="proposals">
+      <div class="container is-max-desktop">
+        <h2 class="title is-3">Research Proposals for nanoGPT and GRPO</h2>
+        <div class="content has-text-justified"><p>We evaluate eight independent proposals per model and task under the same implementation protocol. PESTO reduces mean nanoGPT validation loss from <b>3.4431 to 3.2691</b> and improves mean GRPO held-out accuracy from <b>38.23% to 45.80%</b>.</p></div>
+        <p class="panel-instructions">Hover over a point to see its strategy, or click to inspect the proposed mechanism, motivation, and available response excerpt.</p>
+        <iframe id="proposal-frame" class="interactive-frame proposal-frame" src="static/interactive/proposal-explorer.html" title="nanoGPT and GRPO research proposal explorer" loading="lazy"></iframe>
+        <p class="figure-caption">All eight proposals per advising model and task, from Appendix E, Tables 10–11. <a href="static/interactive/proposal-explorer.html" target="_blank" rel="noopener">Open the interactive figure in a separate tab.</a></p>
+        <div class="content has-text-justified"><p>PESTO explores mechanisms including context curricula, attention regularization, and positional representations. The mean gains are larger than the best-proposal gains, suggesting a stronger set of suggestions. Eight proposals are a small sample and do not establish novelty relative to the literature.</p></div>
+      </div>
+    </section>
+
+    <section class="section" id="case-study">
+      <div class="container is-max-desktop">
+        <h2 class="title is-3">Case Study: Extending AI Engram</h2>
+        <div class="content has-text-justified">
+          <p>We also ask PESTO to extend AI Engram, an ICML 2026 oral paper excluded from the training corpus. The model identifies a limitation: the size of an edit does not necessarily indicate how specifically it targets information to forget. It proposes stronger corrections in layers more associated with forgetting than retention. After the initial experiment over-edits, it uses feedback to revise the correction scaling.</p>
+        </div>
+        <div class="table-container">
+          <table class="table is-fullwidth results-table">
+            <caption>Metrics from the same best-of-eight trajectory, selected by Overall score.</caption>
+            <thead><tr><th scope="col">Method</th><th scope="col">Overall ↑</th><th scope="col">Privacy ↑</th></tr></thead>
+            <tbody><tr><th scope="row">Reproduced baseline</th><td>0.8137</td><td>0.6404</td></tr><tr><th scope="row">Qwen3.6-27B extension</th><td>0.8014</td><td>0.6176</td></tr><tr class="pesto-row"><th scope="row">PESTO extension</th><td><b>0.8396</b></td><td><b>0.6915</b></td></tr></tbody>
+          </table>
+        </div>
+        <p class="figure-caption">Memorization and utility remain within the prespecified preservation thresholds. A fixed Codex selector chooses from 16 proposals at each decision stage. This is an illustrative result on one paper, rather than an estimate of success across arbitrary research projects.</p>
+      </div>
+    </section>
+
+    <section class="section" id="resources">
+      <div class="container is-max-desktop">
+        <h2 class="title is-3">Datasets and Resources</h2>
+        <div class="content">
+          <ul>
+            <li><a href="https://huggingface.co/datasets/CMU-AIRe/PESTO-Training">PESTO-Training</a>: research questions, reference answers, and SFT/RL configurations.</li>
+            <li><a href="https://huggingface.co/datasets/CMU-AIRe/PESTO-ICLR2026">PESTO-ICLR2026</a>: evaluation questions, with historical and overlap-filtered configurations.</li>
+            <li><a href="https://huggingface.co/datasets/CMU-AIRe/PESTO-Corpus-v1">PESTO-Corpus-v1</a>: paper dependency graphs and task-construction artifacts.</li>
+            <li><a href="https://huggingface.co/datasets/CMU-AIRe/PESTO-Rubrics">PESTO-Rubrics</a>: rubric construction and refinement artifacts.</li>
+            <li><a href="https://huggingface.co/spaces/CMU-AIRe/PESTO-Graph-Explorer">Graph Explorer</a>: browse papers, dependencies, questions, and rubrics.</li>
+          </ul>
+          <details class="release-notes"><summary>About the released configurations</summary><p>The paper reports 336,840 training question–rubric records and 3,964 evaluation question variants. The release preserves separately versioned artifacts: the evaluation card lists 3,752 historical questions and 3,732 in its default overlap-filtered configuration, after excluding 20 variants from one confirmed overlap. The headline results above are reproduced from the paper, not recomputed on the filtered release.</p><p>Training configurations overlap and should not be concatenated as independent examples. Consult the <a href="https://huggingface.co/datasets/CMU-AIRe/PESTO-Training">training card</a> and <a href="https://huggingface.co/datasets/CMU-AIRe/PESTO-ICLR2026">evaluation card</a> for provenance, exclusions, and intended use. Source-paper excerpts retain their original rights; the release does not assert a blanket dataset license.</p></details>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="bibtex">
+      <div class="container is-max-desktop content">
+        <h2 class="title is-3">BibTeX</h2>
+        <pre><code id="citation">@misc{qu2026pesto,
+  title={Training LLMs to Guide Research by Studying Previous AI Research Papers},
+  author={Qu, Yuxiao and Acuna, David and Kautz, Jan and Kumar, Aviral and Salakhutdinov, Ruslan},
+  year={2026},
+  url={https://cohenqu.github.io/pesto.github.io/}
+}</code></pre>
+        <button type="button" id="copy-citation" class="button is-small">Copy BibTeX</button>
+        <span id="copy-status" class="is-size-7" role="status"></span>
+      </div>
+    </section>
+  </main>
+  <footer class="footer">
+    <div class="container"><div class="columns is-centered"><div class="column is-8"><div class="content">
+      <p>Corresponding author: <a href="mailto:yuxiaoq@andrew.cmu.edu">Yuxiao Qu</a>.<br>
+      This page reuses the template from <a href="https://cohenqu.github.io/mrt.github.io/">MRT</a> and <a href="https://cohenqu.github.io/rlad.github.io/">RLAD</a>, based on the <a href="https://github.com/eliahuhorwitz/Academic-project-page-template">Academic Project Page Template</a> and <a href="https://nerfies.github.io/">Nerfies</a>.<br>
+      Website template licensed under <a rel="license" href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Source-paper excerpts retain their original rights.</p>
+    </div></div></div></div>
+  </footer>
+</body>
+</html>

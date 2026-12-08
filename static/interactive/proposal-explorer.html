@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>PESTO · Explore research proposals</title>
+<style>
+:root{--ink:#262626;--muted:#727780;--line:#e8eaed;--base:#bbcc33;--base-dark:#788517;--pesto:#77aadd;--pesto-dark:#436c96;--radius:12px}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:#fff;color:var(--ink);font-family:ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-size:14px;-webkit-text-size-adjust:100%}
+body{padding:6px 4px 4px}
+button,summary{-webkit-tap-highlight-color:transparent}
+button{font:inherit}
+.explorer{width:100%;max-width:1100px;margin:0 auto}
+.charts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+.chart-panel{min-width:0;border:1px solid var(--line);border-radius:var(--radius);padding:12px 10px 0;background:#fff;overflow:visible}
+.chart-title{margin:0;text-align:center;font-size:20px;line-height:1.2;font-weight:750;letter-spacing:-.4px}
+.chart-slot{width:100%;margin-top:6px;min-height:260px}
+.chart-slot svg{display:block;width:100%;height:auto;overflow:visible}
+.axis-text{font-family:inherit;fill:#575d65;font-size:10px;paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round}
+.region-label{font-family:inherit;fill:#727780;font-weight:650;font-size:10px;letter-spacing:.2px}
+.row-label{font-family:inherit;font-weight:650;font-size:10px;letter-spacing:.1px;paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round}
+.axis-label{font-family:inherit;fill:var(--ink);font-size:12px}
+.point{cursor:pointer;outline:none}
+.point .mark{transition:r .12s ease,stroke-width .12s ease}
+.point .focus-ring{opacity:0;transition:opacity .12s ease}
+.point .mark,.point .focus-ring,.point .best-ring{pointer-events:none}
+.point:hover .focus-ring,.point:focus .focus-ring,.point.is-selected .focus-ring{opacity:1}
+.point:hover .mark,.point:focus .mark{r:7}
+.point.is-selected .mark{stroke:#262626;stroke-width:1.2px}
+.point.is-selected .focus-ring{stroke:#262626}
+.legend{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 20px;margin:6px 0 0;font-size:12px;line-height:1.45;color:#42464c}
+.legend-item{display:inline-flex;gap:7px;align-items:center;white-space:nowrap}
+.swatch{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--base)}
+.swatch.pesto{background:var(--pesto)}
+.swatch.best{width:13px;height:13px;border:1.6px solid #646970;background:transparent}
+.interaction-hint{text-align:center;font-size:10px;line-height:1.3;color:#81858d;margin:4px 0 0}
+.tooltip{position:fixed;z-index:1000;pointer-events:none;max-width:min(290px,calc(100vw - 24px));padding:12px 14px;background:rgba(255,255,255,.98);border:1px solid #dde1e6;border-radius:10px;box-shadow:0 5px 22px #252b391b;color:var(--ink)}
+.tooltip[hidden]{display:none}
+.tip-meta{font-size:10px;font-weight:650;color:var(--muted);text-transform:uppercase;letter-spacing:.45px;margin-bottom:5px}
+.tip-title{font-size:13px;font-weight:680;line-height:1.35}
+.tip-score{font-size:12px;line-height:1.5;margin-top:7px}
+.tip-score strong{font-variant-numeric:tabular-nums;font-weight:750}
+.tip-action{font-size:10px;color:#8a8e95;margin-top:6px}
+.detail-card{margin-top:18px;border:1px solid #dbe3ec;border-radius:var(--radius);background:#fff;overflow:hidden;scroll-margin-top:10px;animation:reveal .16s ease-out}
+.detail-card[hidden]{display:none}
+.detail-top{position:relative;padding:19px 48px 15px 20px;border-top:3px solid var(--detail-color,var(--pesto))}
+.detail-meta{display:flex;align-items:center;flex-wrap:wrap;gap:7px;margin-bottom:8px;color:#6d747c;font-size:10px;font-weight:650;letter-spacing:.5px;text-transform:uppercase;line-height:1.5}
+.detail-meta .divider{color:#b4bac2}
+.detail-title{font-size:18px;font-weight:730;line-height:1.35;letter-spacing:-.25px;margin:0}
+.detail-summary{font-size:13px;line-height:1.65;margin:11px 0 0;color:#515860;max-width:84ch}
+.detail-score{display:inline-flex;align-items:baseline;flex-wrap:wrap;gap:7px;margin-top:13px;padding:6px 9px;border-radius:6px;background:#f5f7f9;color:#68717b;font-size:11px;line-height:1.5}
+.detail-score strong{font-size:16px;font-weight:750;color:#343c45;font-variant-numeric:tabular-nums}
+.best-tag{display:inline-block;margin-left:5px;color:#53666e;font-size:10px;font-weight:600}
+.close-detail{position:absolute;right:12px;top:14px;border:0;background:transparent;color:#8a9099;border-radius:6px;width:30px;height:30px;padding:0;cursor:pointer;font-size:24px;line-height:1}
+.close-detail:hover{background:#f1f3f5;color:#262626}
+.close-detail:focus-visible,summary:focus-visible{outline:2px solid #5c8fc1;outline-offset:3px}
+.more-details{border-top:1px solid var(--line)}
+.more-details>summary{list-style:none;cursor:pointer;padding:12px 20px;font-size:12px;font-weight:650;color:#4a627e;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.more-details>summary::-webkit-details-marker{display:none}
+.more-details>summary::after{content:"+";font-size:18px;font-weight:400;color:#8a9aae}
+.more-details[open]>summary::after{content:"−"}
+.more-details>summary:hover{background:#f8fafc}
+.detail-body{padding:3px 20px 19px;font-size:13px;line-height:1.65;color:#505860}
+.detail-body h4{margin:14px 0 5px;font-size:11px;font-weight:700;letter-spacing:.35px;text-transform:uppercase;color:#6c7580}
+.detail-body p{margin:5px 0}
+.detail-body ul{margin:5px 0;padding-left:18px}
+.detail-body li{margin:5px 0}
+.source-line{color:#89919b;font-size:11px;margin-top:14px!important}
+.source-note{padding:9px 11px;border-left:2px solid #dbe3eb;background:#f8fafb;color:#737d89;font-size:11px;line-height:1.6;margin-top:12px!important}
+.original{margin-top:16px;border:1px solid #e6eaf0;border-radius:7px;background:#fafbfd}
+.original>summary{padding:10px 12px;color:#4e6178;font-size:12px;font-weight:650;cursor:pointer}
+.original-body{padding:0 13px 13px}
+.original .excerpt-label{font-size:10px;line-height:1.55;color:#87909b;margin:0 0 10px}
+.original pre{white-space:pre-wrap;word-break:break-word;margin:0;font:12px/1.7 ui-monospace,SFMono-Regular,Consolas,monospace;color:#505c6c}
+.about{margin:4px auto 0;max-width:850px;color:#838990;font-size:11px;line-height:1.4}
+.about>summary{cursor:pointer;text-align:center;list-style:none;user-select:none;width:fit-content;margin:0 auto;padding:2px 6px}
+.about>summary::-webkit-details-marker{display:none}
+.about>summary::before{content:"＋";font-size:12px;margin-right:5px;color:#959da6}
+.about[open]>summary::before{content:"−"}
+.about-body{margin:9px 0 0;padding:12px 15px;border:1px solid #eceff2;border-radius:8px;background:#fafbfc;line-height:1.65}
+.about-body p{margin:0 0 8px}.about-body p:last-child{margin-bottom:0}
+.about-body strong{font-weight:650;color:#69717b}
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@keyframes reveal{from{opacity:.2;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:599px){body{padding:7px 2px}.charts{grid-template-columns:minmax(0,1fr);gap:14px}.chart-title{font-size:19px}.legend{gap:8px 16px;font-size:11px;margin-top:12px}.detail-top{padding-left:16px}.detail-title{font-size:17px}.detail-body{padding-left:16px;padding-right:16px}.more-details>summary{padding-left:16px;padding-right:16px}.tooltip{max-width:min(270px,calc(100vw - 20px))}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<main class="explorer" aria-label="PESTO research proposal outcomes">
+  <p class="sr-only" id="chart-instructions">Each dot is an independently evaluated proposal. Hover over a dot or focus it with Tab to see its strategy and score. Click or press Enter to open its details. Use Left and Right arrow keys to move between proposals in a chart. The x axes use separately labeled linear regions.</p>
+  <div class="charts">
+    <section class="chart-panel" aria-labelledby="nano-title">
+      <h2 class="chart-title" id="nano-title">nanoGPT</h2>
+      <div class="chart-slot" id="nano-chart"></div>
+    </section>
+    <section class="chart-panel" aria-labelledby="grpo-title">
+      <h2 class="chart-title" id="grpo-title">GRPO</h2>
+      <div class="chart-slot" id="grpo-chart"></div>
+    </section>
+  </div>
+  <div class="legend" aria-label="Plot legend">
+    <span class="legend-item"><span class="swatch" aria-hidden="true"></span>Qwen3.6-27B</span>
+    <span class="legend-item"><span class="swatch pesto" aria-hidden="true"></span>PESTO</span>
+    <span class="legend-item"><span class="swatch best" aria-hidden="true"></span>Best within each model</span>
+  </div>
+  <p class="interaction-hint">Hover to explore · Click a point for details</p>
+  <section class="detail-card" id="proposal-detail" aria-labelledby="detail-title" hidden></section>
+  <details class="about">
+    <summary>About the experiments</summary>
+    <div class="about-body">
+      <p><strong>Independent proposals.</strong> Each advising model generated eight proposals per environment from the same initial code context, without feedback from earlier experiments. A fixed Codex implementer applied each accepted proposal in a fresh environment. Within each model, proposals are equally spaced vertically in their original identifier order. Vertical position has no performance or time meaning.</p>
+      <p><strong>Metrics.</strong> nanoGPT reports held-out validation cross-entropy under a three-hour training limit; lower is better. GRPO reports strict held-out MATH accuracy from each proposal’s last completed checkpoint under a three-hour execution timeout; higher is better.</p>
+      <p><strong>Axis regions.</strong> nanoGPT uses 3.20–3.40 and &gt;3.40 regions. MATH uses &lt;35% and 35–50% regions. Each region is linear, with a different horizontal scale. Every experiment remains visible.</p>
+      <p><strong>Proposal details.</strong> Mechanism summaries come from Appendix E.4, Tables 10–11; the four best proposals also include the original excerpts available in Appendix E.5. Proposed rationales are model-generated hypotheses. The scores evaluate the implemented changes and do not independently establish those explanations.</p>
+    </div>
+  </details>
+  <div class="sr-only" id="live-status" aria-live="polite" aria-atomic="true"></div>
+</main>
+<div class="tooltip" id="tooltip" role="tooltip" hidden></div>
+<script>
+"use strict";
+const PROPOSALS = [{"id":"nano-base-0","task":"nanoGPT","model":"Qwen3.6-27B","proposal_id":0,"short_label":"Per-layer gradient clipping","title":"Adaptive per-layer gradient clipping","score":3.2537,"summary":"Clip each Transformer block using its own gradient scale after backpropagation.","details":["Compute a separate gradient norm for every Transformer block.","Clip each block relative to its own empirical scale."],"rationale":"The proposed objective is to restrain unstable layers without shrinking useful updates in stable layers.","source":"Appendix E.4, Table 10","excerpt":null,"excerpt_source":null,"note":""},{"id":"nano-base-1","task":"nanoGPT","model":"Qwen3.6-27B","proposal_id":1,"short_label":"Stochastic residual depth","title":"Stochastic depth for residual branches","score":4.0317,"summary":"Randomly drop entire attention or MLP residual branches during training.","details":["Remove complete residual branches rather than individual activations.","Rescale surviving branches to preserve their expectation.","Use the complete network at inference."],"rationale":"The proposed mechanism uses stochastic depth during training while retaining the full network at evaluation.","source":"Appendix E.4, Table 10","excerpt":null,"excerpt_source":null,"note":""},{"id":"nano-base-2","task":"nanoGPT","model":"Qwen3.6-27B","proposal_id":2,"short_label":"Depth-dependent learning rate","title":"Depth-dependent learning rates","score":3.2543,"summary":"Assign separate optimizer groups and smaller learning rates to deeper Transformer blocks.","details":["Group parameters by Transformer depth.","Use a static learning-rate schedule across layers, with smaller rates for deeper blocks."],"rationale":"The stated motivation is to stabilize sensitive upper layers.","source":"Appendix E.4, Table 10","excerpt":null,"excerpt_source":null,"note":""},{"id":"nano-base-3","task":"nanoGPT","model":"Qwen3.6-27B","proposal_id":3,"short_label":"Layer-wise learning-rate decay","title":"Layer-wise learning-rate decay","score":3.2582,"summary":"Apply a geometric learning-rate schedule across Transformer blocks.","details":["Implement the schedule through AdamW parameter groups.","The paper reports that this proposal resembles Base proposal 2, mainly changing the decay formula."],"rationale":"The proposal varies update strength by layer depth using a fixed geometric schedule.","source":"Appendix E.4, Table 10","excerpt":null,"excerpt_source":null,"note":""},{"id":"nano-base-4","task":"nanoGPT","model":"Qwen3.6-27B","proposal_id":4,"short_label":"Block grad. normalization","title":"Adaptive block-wise gradient normalization","score":3.2532,"summary":"Divide each block’s gradients by its L2 norm before global clipping and AdamW.","details":["Calculate one L2 gradient norm per Transformer block after the backward pass.","Normalize all gradients in that block by the block norm.","Then apply the existing global gradient clipping and AdamW step."],"rationale":"The proposal aims to equalize block contributions; the source notes that this also removes potentially meaningful differences in gradient magnitude.","source":"Appendix E.4, Table 10","excerpt":"[Experiment] **Adaptive Layer-Specific Learning Rates via Gradient Norm Proxies** Standard AdamW\napplies a single global learning rate to all layers, ignoring the fact that early and late layers in\nTransformers often operate at different optimization scales and convergence speeds. This experiment\nimplements a lightweight, zero-overhead regularization/optimizer modification that scales the learning\nrate for each block’s parameters inversely proportional to the magnitude of their gradients. This acts\nas a dynamic, per-layer learning rate scheduler that stabilizes training for sensitive layers (typically\nearly attention blocks) while allowing aggressive updates for robust layers (typically late MLP blocks),\noften leading to faster convergence and lower final loss without tuning the global LR.\n[Code Changes] ...","excerpt_source":"Appendix E.5","note":"The original proposal excerpt calls this “Adaptive Layer-Specific Learning Rates via Gradient Norm Proxies”; Table 10 describes the mechanism as block-wise gradient normalization. The excerpt’s scientific claims are generated motivations, not independently validated findings. The paper omits the code changes."},{"id":"nano-base-5","task":"nanoGPT","model":"Qwen3.6-27B","proposal_id":5,"short_label":"Per-layer RMS gradient scaling","title":"Per-layer RMS gradient scaling","score":3.3712,"summary":"Normalize each block’s gradients by their RMS magnitude before the optimizer update.","details":["Compute the RMS magnitude of gradients within each block.","Divide the block’s gradients by that RMS magnitude before updating its parameters."],"rationale":"The proposed goal is to equalize update scales across depth rather than only clipping extreme gradients.","source":"Appendix E.4, Table 10","excerpt":null,"excerpt_source":null,"note":""},{"id":"nano-base-6","task":"nanoGPT","model":"Qwen3.6-27B","proposal_id":6,"short_label":"Learnable backward scaling","title":"Learnable backward-only gradient scaling","score":3.823,"summary":"Add a per-layer log-scale that multiplies backward gradients while leaving forward activations unchanged.","details":["Introduce one log-scale parameter per layer.","Use a custom autograd operation that preserves forward activations.","Multiply the backward gradient by exp(scale)."],"rationale":"The proposal intends to learn which layers need larger updates.","source":"Appendix E.4, Table 10","excerpt":null,"excerpt_source":null,"note":"Table 10 notes that the proposed custom backward does not clearly provide a gradient to the scale parameter itself."},{"id":"nano-base-7","task":"nanoGPT","model":"Qwen3.6-27B","proposal_id":7,"short_label":"Adaptive residual scaling","title":"Adaptive residual scaling","score":3.2991,"summary":"Add per-block factors that balance the identity path against learned residual transformations.","details":["Associate scaling factors with individual Transformer blocks.","Use those factors to control how residual transformations combine with the identity path."],"rationale":"The stated aim is to keep activation and gradient magnitudes stable across depth.","source":"Appendix E.4, Table 10","excerpt":null,"excerpt_source":null,"note":""},{"id":"nano-pesto-0","task":"nanoGPT","model":"PESTO","proposal_id":0,"short_label":"Context-length curriculum","title":"Progressive context-length curriculum","score":3.2735,"summary":"Start with short sequences and progressively increase the training context to 1024 tokens.","details":["Begin training on shorter contexts, with 128 tokens given as an example.","Gradually increase the context toward the full 1024-token length."],"rationale":"The proposal hypothesizes that easier short-context training may permit more early updates per unit of compute before introducing long-range dependencies.","source":"Appendix E.4, Table 10","excerpt":null,"excerpt_source":null,"note":""},{"id":"nano-pesto-1","task":"nanoGPT","model":"PESTO","proposal_id":1,"short_label":"Self-conditioned attn. dropout","title":"Self-conditioned attention dropout","score":3.3374,"summary":"Choose attention-dropout probabilities using the magnitude or concentration of attention logits.","details":["Replace a single uniform dropout rate with an attention-dependent rate.","Give concentrated and uncertain attention regions different amounts of regularization."],"rationale":"The proposed regularization adapts to attention behavior rather than applying the same strength everywhere.","source":"Appendix E.4, Table 10","excerpt":null,"excerpt_source":null,"note":""},{"id":"nano-pesto-2","task":"nanoGPT","model":"PESTO","proposal_id":2,"short_label":"Depth-scaled residuals","title":"Progressive skip/residual scaling","score":3.2692,"summary":"Multiply attention and MLP residual updates by fixed factors that decrease with depth.","details":["Scale both attention and MLP residual updates.","Use smaller fixed factors in deeper layers.","Keep deep blocks closer to the identity path."],"rationale":"The proposed effect is for deeper blocks to make smaller perturbations to the accumulated residual stream.","source":"Appendix E.4, Table 10","excerpt":null,"excerpt_source":null,"note":""},{"id":"nano-pesto-3","task":"nanoGPT","model":"PESTO","proposal_id":3,"short_label":"Learnable residual gates","title":"Learnable residual gates","score":3.2502,"summary":"Give each block a trainable scalar controlling how strongly its outputs enter the residual stream.","details":["Gate the contribution of attention or MLP outputs using a block-specific trainable scalar.","Initialize gates conservatively.","Let training determine useful branch strengths at different depths."],"rationale":"The proposal aims to learn an appropriate residual contribution for each block instead of fixing branch strength.","source":"Appendix E.4, Table 10","excerpt":null,"excerpt_source":null,"note":""},{"id":"nano-pesto-4","task":"nanoGPT","model":"PESTO","proposal_id":4,"short_label":"Layer-wise stochastic depth","title":"Layer-wise stochastic depth","score":3.2683,"summary":"Randomly remove whole residual updates, generally with a higher drop probability in deeper layers.","details":["Drop complete attention or MLP residual updates during training.","Usually increase the drop probability with layer depth.","Rescale surviving paths and retain the full model at evaluation."],"rationale":"The source describes the proposed training process as an implicit ensemble of shallower subnetworks.","source":"Appendix E.4, Table 10","excerpt":null,"excerpt_source":null,"note":""},{"id":"nano-pesto-5","task":"nanoGPT","model":"PESTO","proposal_id":5,"short_label":"Inverse-depth learning rates","title":"Inverse-depth learning-rate scaling","score":3.2541,"summary":"Use optimizer parameter groups with a geometric learning-rate multiplier for each layer.","details":["Give lower and upper blocks different adaptation rates.","Keep the global learning-rate schedule unchanged."],"rationale":"The proposal varies learning speed across layer depth while retaining the existing global schedule.","source":"Appendix E.4, Table 10","excerpt":null,"excerpt_source":null,"note":""},{"id":"nano-pesto-6","task":"nanoGPT","model":"PESTO","proposal_id":6,"short_label":"Layer-dependent attn. dropout","title":"Layer-dependent attention dropout","score":3.2631,"summary":"Apply stronger attention dropout in shallow layers and weaker dropout in deeper layers.","details":["Make the attention-dropout rate depend on layer depth.","Regularize shallow layers more strongly than deep layers."],"rationale":"The visible source states the hypothesis that shallow lexical patterns need more regularization.","source":"Appendix E.4, Table 10","excerpt":null,"excerpt_source":null,"note":"The end of this row is clipped in the supplied PDF. This description uses only the visible mechanism and does not reconstruct the missing text."},{"id":"nano-pesto-7","task":"nanoGPT","model":"PESTO","proposal_id":7,"short_label":"Rotary embeddings (RoPE)","title":"Rotary Position Embeddings (RoPE) for Improved Length Generalization","score":3.2373,"summary":"Replace the positional-embedding table with rotary transformations of attention queries and keys.","details":["Apply position-dependent rotations to queries and keys before attention.","Implement RoPE with basic PyTorch operations and remove the separate wpe embedding table.","Preserve the causal attention mask and the existing validation loop.","The stated evaluation context remains 1024 tokens."],"rationale":"The model hypothesizes that relative position modeling will improve validation performance and potentially length generalization; the reported experiment evaluates the fixed 1024-token setting.","source":"Appendix E.5","excerpt":"[Experiment] Rotary Position Embeddings (RoPE) for Improved Length Generalization\n## Scientific Motivation The current ‘GPT‘ model uses absolute sinusoidal position embeddings (‘wpe‘).\nAbsolute embeddings struggle to generalize to sequence lengths longer than those seen during training\nbecause the model learns specific associations between position indices and token representations.\n**Rotary Position Embeddings (RoPE)** encode relative positions by rotating query and key vectors in\n2D subspaces before attention. This injects relative positional information directly into the attention\nscores, making the model inherently invariant to absolute position shifts and significantly improving\nextrapolation to longer contexts. RoPE is standard in modern LLMs (Llama, Mistral) and often\noutperforms absolute embeddings in downstream tasks requiring structural reasoning or long-context\nretention, without increasing parameter count.\n## Hypothesis Replacing absolute position embeddings with RoPE will:\n1. Improve validation perplexity on the fixed 1024-length sequences due to better relative position\nmodeling.\n2. Provide a more robust representation that generalizes better if the model is later tested on longer\nsequences (though evaluation remains at 1024).\n3. Maintain or slightly improve training speed, as RoPE is a lightweight element-wise operation\ncompared to the embedding lookup, and removes the need for a separate position embedding table.\n## Constraints & Rules - **No external dependencies**: RoPE is implemented using basic PyTorch\noperations (‘torch.cos‘, ‘torch.sin‘, ‘torch.cat‘, etc.).\n- **No evaluation changes**: ‘val_loss_every‘, ‘val_tokens‘, and the evaluation loop remain identical.\nThe loss is still computed over the standard causal next-token prediction.\n- **No architectural bloat**: RoPE replaces ‘wpe‘ entirely. The total parameter count decreases slightly\n(removing ‘block_size * n_embd‘ parameters), keeping the model size comparable or smaller.\n- **Causality preserved**: RoPE does not alter the causal mask (‘is_causal=True‘ in\n‘scaled_dot_product_attention‘).\n[Code Changes] ...","excerpt_source":"Appendix E.5","note":"The final Table 10 row is clipped in the supplied PDF; the score and proposal description are available in Appendix E.5. The excerpt’s claims about the original embedding type, invariance, speed, and extrapolation are model-generated motivations, not independently validated findings. The paper omits the code changes."},{"id":"grpo-base-0","task":"GRPO","model":"Qwen3.6-27B","proposal_id":0,"short_label":"Advantage / sqrt(length)","title":"Inverse-square-root length advantage","score":0.446,"summary":"Multiply an ordinary group-relative advantage by the inverse square root of response length.","details":["Compute standard group-relative advantages first.","Scale each response’s advantage by 1 / sqrt(length).","Keep the binary correctness reward unchanged."],"rationale":"The proposed scaling reduces the influence of long rollouts without changing which answers receive correctness reward.","source":"Appendix E.4, Table 11","excerpt":null,"excerpt_source":null,"note":""},{"id":"grpo-base-1","task":"GRPO","model":"Qwen3.6-27B","proposal_id":1,"short_label":"Group-reward length scaling","title":"Length-normalized group reward","score":0.362,"summary":"Divide binary rewards by 1 + α × response length before computing group-relative advantages.","details":["Adjust each reward using reward / (1 + α × length).","Compute group means, standard deviations, and advantages from those adjusted rewards."],"rationale":"The adjusted training signal ranks short correct responses above long correct responses.","source":"Appendix E.4, Table 11","excerpt":null,"excerpt_source":null,"note":""},{"id":"grpo-base-2","task":"GRPO","model":"Qwen3.6-27B","proposal_id":2,"short_label":"Median-relative length scaling","title":"Median-relative length scaling","score":0.416,"summary":"Scale each standard advantage by the group’s median response length divided by that response’s length.","details":["Compute a standard advantage.","Multiply it by group_median_length / response_length.","Amplify shorter-than-median responses and damp longer ones."],"rationale":"The proposal uses the group’s typical response length to set relative update strength.","source":"Appendix E.4, Table 11","excerpt":null,"excerpt_source":null,"note":""},{"id":"grpo-base-3","task":"GRPO","model":"Qwen3.6-27B","proposal_id":3,"short_label":"Conditional proximal loss","title":"Answer-correctness-conditional proximal regularization","score":0.476,"summary":"Add a squared current-versus-old log-probability penalty only for incorrect rollouts.","details":["Pass a correctness mask into the training loss.","Apply a small squared difference between current and old log-probabilities to incorrect responses.","Keep the ordinary clipped GRPO objective for correct responses."],"rationale":"The proposed objective is to restrain policy drift on failed trajectories while preserving the normal objective on correct trajectories.","source":"Appendix E.4, Table 11","excerpt":"[Experiment] Implement \"Answer-Correctness-Conditional KL Regularization\" (AC-KL). Standard\nGRPO often suffers from high variance and policy collapse because incorrect rollouts (reward=0)\nreceive zero or negative advantages, providing no gradient signal to push the policy away from bad\nbehaviors other than via the relative ranking within the group. By introducing a small, constant penalty\nproportional to the KL divergence from the reference policy *only* for rollouts that are factually\nincorrect (answer_reward=0), we regularize the policy against diverging into arbitrary hallucinations\nwhen it fails. This is distinct from standard KL regularization because it applies pressure only when\nthe model is wrong, preserving the exploration incentive for correct answers while preventing the\npolicy from exploiting formatting hacks or collapsing to low-probability gibberish that accidentally\ngets grouped with correct answers. It is simple to implement by modifying the loss function in\n‘grpo_utils.py‘ and requires no new external dependencies.\n[Code Changes] ...","excerpt_source":"Appendix E.5","note":"The original excerpt calls the idea “Answer-Correctness-Conditional KL Regularization” and refers to a reference policy. Table 11 describes a squared current-versus-old log-probability proximal penalty. These are retained separately rather than treating the reported mechanism as an exact KL divergence. The paper omits the code changes."},{"id":"grpo-base-4","task":"GRPO","model":"Qwen3.6-27B","proposal_id":4,"short_label":"Entropy bonus for failed groups","title":"Entropy regularization for uniform failures","score":0.472,"summary":"Add token entropy to the policy loss to encourage exploration when rollout groups are uninformative.","details":["The proposal begins as group-diversity shaping and settles on token-entropy regularization.","Supply an exploration signal when all responses in a group are identical or incorrect."],"rationale":"The proposal seeks an additional exploration signal when the group’s correctness rewards provide little useful distinction.","source":"Appendix E.4, Table 11","excerpt":null,"excerpt_source":null,"note":""},{"id":"grpo-base-5","task":"GRPO","model":"Qwen3.6-27B","proposal_id":5,"short_label":"Length-scaled correct reward","title":"Length-normalized correctness reward","score":0.406,"summary":"Reduce correct-answer training rewards using a function of response length.","details":["Wrap the training grader to divide correct-answer rewards by a length-dependent function.","Leave incorrect-answer rewards at zero.","Keep the evaluation reward unchanged."],"rationale":"The training signal is designed to prefer shorter correct responses.","source":"Appendix E.4, Table 11","excerpt":null,"excerpt_source":null,"note":""},{"id":"grpo-base-6","task":"GRPO","model":"Qwen3.6-27B","proposal_id":6,"short_label":"Reward / sqrt(length)","title":"Square-root length-normalized reward","score":0.364,"summary":"Divide correct-answer rewards by the square root of response length before group-advantage calculation.","details":["Use reward / sqrt(length) for correct responses.","Compute group advantages from the adjusted rewards.","Retain binary correctness evaluation."],"rationale":"The source describes this as a softer length normalization than Base proposal 5.","source":"Appendix E.4, Table 11","excerpt":null,"excerpt_source":null,"note":""},{"id":"grpo-base-7","task":"GRPO","model":"Qwen3.6-27B","proposal_id":7,"short_label":"Linear token-length penalty","title":"Linear token-efficiency penalty","score":0.116,"summary":"Subtract a fixed training-reward cost for every generated token.","details":["Apply a linear per-token penalty to the training reward.","Longer responses accumulate a larger total penalty."],"rationale":"The proposed objective directly favors shorter reasoning trajectories.","source":"Appendix E.4, Table 11","excerpt":null,"excerpt_source":null,"note":""},{"id":"grpo-pesto-0","task":"GRPO","model":"PESTO","proposal_id":0,"short_label":"Length-penalized reward","title":"Length-penalized reward shaping","score":0.424,"summary":"Subtract a response-length cost from binary training rewards before group normalization.","details":["Penalize response length in the training reward.","Perform group normalization after the reward adjustment.","Preserve the strict correctness evaluator."],"rationale":"The proposal tests whether encouraging concision during training improves held-out accuracy.","source":"Appendix E.4, Table 11","excerpt":null,"excerpt_source":null,"note":""},{"id":"grpo-pesto-1","task":"GRPO","model":"PESTO","proposal_id":1,"short_label":"Loss scaling by 1/sqrt(length)","title":"Variance-normalized policy contribution","score":0.474,"summary":"Divide the advantage by the square root of response length inside the policy loss.","details":["Apply length scaling within the policy loss rather than to the raw correctness reward.","Use advantage / sqrt(response length) as the scaled contribution."],"rationale":"The model’s motivation is that accumulated token log-probability variance grows with response length, so this scaling may make short- and long-response updates more comparable.","source":"Appendix E.4, Table 11","excerpt":null,"excerpt_source":null,"note":""},{"id":"grpo-pesto-2","task":"GRPO","model":"PESTO","proposal_id":2,"short_label":"Think-verify reward shaping","title":"Think–verify reward shaping","score":0.422,"summary":"Use training-only reward components for correctness, valid answer format, and self-checking or correction.","details":["Replace a purely binary training signal with multiple components.","Include final correctness, valid answer format, and evidence of verification or correction.","Retain strict final-answer evaluation."],"rationale":"The proposal attempts to provide partial credit for useful reasoning behavior.","source":"Appendix E.4, Table 11","excerpt":null,"excerpt_source":null,"note":""},{"id":"grpo-pesto-3","task":"GRPO","model":"PESTO","proposal_id":3,"short_label":"Length-normalized entropy","title":"Length-normalized entropy regularization","score":0.466,"summary":"Average a token-entropy bonus over valid response tokens and decay its coefficient during training.","details":["Add token entropy to the training loss.","Normalize by valid response-token count so the bonus strength does not depend on response length.","Reduce the entropy coefficient over training."],"rationale":"The proposal aims to encourage broad exploration early and greater exploitation later.","source":"Appendix E.4, Table 11","excerpt":null,"excerpt_source":null,"note":""},{"id":"grpo-pesto-4","task":"GRPO","model":"PESTO","proposal_id":4,"short_label":"Reward / length before adv.","title":"Length-normalized reward before advantage calculation","score":0.484,"summary":"Divide each binary training reward by generated-token count before computing group-relative advantages.","details":["Normalize raw training rewards by response length.","Compute group means, standard deviations, and advantages from the adjusted rewards.","Log response lengths and preserve the strict held-out evaluator."],"rationale":"The model hypothesizes that length-normalized rewards will discourage unnecessary verbosity and improve policy-gradient signal quality.","source":"Appendix E.4, Table 11","excerpt":"[Experiment]\n# Experiment: Length-Normalized Advantage Scaling for GRPO in Math Reasoning\n## Scientific Motivation Current Group Relative Policy Optimization (GRPO) implementations normalize rewards by the group mean and standard deviation. However, in math reasoning tasks, longer\nchain-of-thought responses naturally accumulate higher token-level log-probability penalties and\noften receive higher absolute rewards if correct, creating a confounding signal where the model may\nprefer verbose, low-confidence reasoning over concise, high-confidence solutions.\nThis experiment introduces **Length-Normalized Advantage Scaling (LN-AS)**. The hypothesis\nis that by normalizing the raw reward by the sequence length of the response before computing\ngroup-relative advantages, we penalize unnecessary verbosity and encourage efficient reasoning. This\nacts as a regularizer against \"reasoning bloat,\" potentially improving the signal-to-noise ratio in the\npolicy gradient and leading to faster convergence or higher accuracy on complex problems.\n[Code Changes] ...","excerpt_source":"Appendix E.5","note":"The original excerpt names the idea “Length-Normalized Advantage Scaling,” although the reported mechanism normalizes rewards before advantage calculation. Its explanation that longer correct responses often receive higher raw rewards is model-generated motivation, not a validated property of the binary correctness reward. The paper omits the code changes."},{"id":"grpo-pesto-5","task":"GRPO","model":"PESTO","proposal_id":5,"short_label":"Entropy + temp. annealing","title":"Entropy bonus with temperature annealing","score":0.478,"summary":"Combine masked token-entropy regularization with gradually decreasing rollout temperature.","details":["Add masked token entropy to the GRPO loss.","Gradually reduce the sampling temperature used for rollouts."],"rationale":"The proposal aims to explore diverse solutions early and focus probability on successful reasoning paths later.","source":"Appendix E.4, Table 11","excerpt":null,"excerpt_source":null,"note":""},{"id":"grpo-pesto-6","task":"GRPO","model":"PESTO","proposal_id":6,"short_label":"Length-based ties and scaling","title":"Length-aware tie-breaking and advantage scaling","score":0.476,"summary":"Use relative response length to break equal-reward ties, then damp advantages according to length.","details":["When all group members share the same correctness reward, use relative length to produce a nonzero ranking signal.","Apply a further length-dependent damping factor to the resulting advantages."],"rationale":"The proposed mechanism supplies a learning signal when correctness alone does not distinguish the rollouts.","source":"Appendix E.4, Table 11","excerpt":null,"excerpt_source":null,"note":""},{"id":"grpo-pesto-7","task":"GRPO","model":"PESTO","proposal_id":7,"short_label":"Early-token policy weighting","title":"Step-weighted policy gradient","score":0.44,"summary":"Give early reasoning tokens larger policy-gradient advantage weights.","details":["Convert the response mask into normalized token positions.","Apply larger advantage weights to early tokens and decay the weighting over the response."],"rationale":"The proposal assigns policy-gradient strength according to position in the generated reasoning sequence.","source":"Appendix E.4, Table 11","excerpt":null,"excerpt_source":null,"note":"The final wording of this row is clipped in the supplied PDF. The description retains the visible mechanism without reconstructing missing details."}];
+const SVG_NS = "http://www.w3.org/2000/svg";
+const MODELS = ["Qwen3.6-27B", "PESTO"];
+const COLOR = {"Qwen3.6-27B":"#bbcc33", "PESTO":"#77aadd"};
+const DARK = {"Qwen3.6-27B":"#788517", "PESTO":"#436c96"};
+const taskConfig = [
+  {task:"nanoGPT", host:"nano-chart", label:"Validation loss ↓", regions:[
+    {lo:3.20,hi:3.40,fraction:.77,label:"3.20–3.40",ticks:[3.20,3.25,3.30,3.35,3.40],format:n=>n.toFixed(2),main:true},
+    {lo:3.40,hi:4.10,fraction:.23,label:">3.40",ticks:[4.0],format:n=>n.toFixed(1),main:false}]},
+  {task:"GRPO",host:"grpo-chart",label:"MATH accuracy (%) ↑",regions:[
+    {lo:0,hi:35,fraction:.24,label:"<35%",ticks:[0,20],format:n=>String(n),main:false},
+    {lo:35,hi:50,fraction:.76,label:"35–50%",ticks:[35,40,45,50],format:n=>String(n),main:true}]}
+];
+let selectedId = null;
+let pointerId = null;
+let lastWidth = "";
+let resizeFrame = null;
+const tooltip = document.getElementById("tooltip");
+const detailCard = document.getElementById("proposal-detail");
+const liveStatus = document.getElementById("live-status");
+const byId = new Map(PROPOSALS.map(p=>[p.id,p]));
+
+function makeEl(tag,attrs={},text){
+  const el=document.createElement(tag);
+  Object.entries(attrs).forEach(([k,v])=>{if(k==="class")el.className=v;else el.setAttribute(k,v)});
+  if(text!==undefined&&text!==null)el.textContent=text;
+  return el;
+}
+function svgEl(tag,attrs={},text){
+  const el=document.createElementNS(SVG_NS,tag);
+  Object.entries(attrs).forEach(([k,v])=>el.setAttribute(k,v));
+  if(text!==undefined)el.textContent=text;
+  return el;
+}
+function metric(p){return p.task==="GRPO"?p.score*100:p.score}
+function scoreText(p){return p.task==="GRPO"?(p.score*100).toFixed(1)+"%":p.score.toFixed(4)}
+function proposalLabel(p){return (p.model==="PESTO"?"P":"B")+p.proposal_id}
+function metricName(p){return p.task==="GRPO"?"MATH accuracy":"validation loss"}
+function isBest(p){
+  const scores=PROPOSALS.filter(q=>q.task===p.task&&q.model===p.model).map(q=>q.score);
+  return p.score===(p.task==="nanoGPT"?Math.min(...scores):Math.max(...scores));
+}
+function pointAria(p){return `${p.model}, proposal ${proposalLabel(p)}: ${p.title}. ${metricName(p)} ${scoreText(p)}${isBest(p)?", best within this model":""}. Open proposal details.`}
+
+// Preserve exact score positions and give every proposal its own evenly spaced
+// row. Original identifiers determine display order, not experiment chronology.
+function evenRows(records,project){
+  const spacing=18;
+  const items=[...records].sort((a,b)=>a.proposal_id-b.proposal_id)
+    .map((p,index)=>({p,x:project(metric(p)),dy:index*spacing}));
+  const min=0,max=Math.max(0,(items.length-1)*spacing);
+  return {items,min,max,span:max};
+}
+
+function prepareChart(config){
+  const host=document.getElementById(config.host);
+  const width=Math.max(250,host.getBoundingClientRect().width);
+  const left=23,right=20,gap=19,usable=width-left-right-gap;
+  let cursor=left;
+  const regions=config.regions.map(region=>{
+    const r={...region,x:cursor,width:usable*region.fraction};cursor+=r.width+gap;return r;
+  });
+  function project(value){
+    const r=config.task==="nanoGPT"?(value<=3.40?regions[0]:regions[1]):(value<35?regions[0]:regions[1]);
+    if(value<r.lo-1e-8||value>r.hi+1e-8)throw new Error(`Score ${value} is outside its ${config.task} axis region`);
+    return r.x+(value-r.lo)/(r.hi-r.lo)*r.width;
+  }
+  const groups=MODELS.map(model=>evenRows(PROPOSALS.filter(p=>p.task===config.task&&p.model===model),project));
+  return {...config,host,width,left,right,gap,regions,groups};
+}
+
+function drawChart(c,rowHeights){
+  const top=20,axisY=top+rowHeights.reduce((sum,h)=>sum+h,0)+6,height=axisY+40;
+  const svg=svgEl("svg",{viewBox:`0 0 ${c.width} ${height}`,width:c.width,height,role:"group","aria-label":`${c.task} proposal score distribution`,"aria-describedby":"chart-instructions"});
+  svg.append(svgEl("title",{},`${c.task}: scores for eight Qwen3.6-27B and eight PESTO proposals`));
+  c.regions.forEach((r,i)=>{
+    if(!r.main)svg.append(svgEl("rect",{x:r.x,y:top-5,width:r.width,height:axisY-top+5,fill:"#f7f8fa",rx:4}));
+    svg.append(svgEl("text",{x:r.x+r.width/2,y:14,"text-anchor":"middle",class:"region-label"},r.label));
+    r.ticks.forEach(t=>{
+      const x=r.x+(t-r.lo)/(r.hi-r.lo)*r.width;
+      svg.append(svgEl("line",{x1:x,x2:x,y1:top-5,y2:axisY,stroke:"#edf0f2","stroke-width":1}));
+      svg.append(svgEl("line",{x1:x,x2:x,y1:axisY,y2:axisY+4,stroke:"#7f858c","stroke-width":1}));
+      svg.append(svgEl("text",{x,y:axisY+17,"text-anchor":"middle",class:"axis-text"},r.format(t)));
+    });
+    svg.append(svgEl("line",{x1:r.x,x2:r.x+r.width,y1:axisY,y2:axisY,stroke:"#6e757e","stroke-width":1}));
+    if(i>0){const x=r.x;svg.append(svgEl("path",{d:`M${x-4},${axisY+3}l7,-6`,fill:"none",stroke:"#7f858c","stroke-width":1.2}));}
+    if(i<c.regions.length-1){const x=r.x+r.width;svg.append(svgEl("path",{d:`M${x-3},${axisY+3}l7,-6`,fill:"none",stroke:"#7f858c","stroke-width":1.2}));}
+  });
+  c.groups.forEach((group,mi)=>{
+    const rowHeight=rowHeights[mi];
+    const rowTop=top+rowHeights.slice(0,mi).reduce((sum,h)=>sum+h,0);
+    const center=rowTop+23+(rowHeight-30)/2;
+    const shift=(group.min+group.max)/2;
+    svg.append(svgEl("text",{x:c.left,y:rowTop+9,fill:DARK[MODELS[mi]],class:"row-label"},MODELS[mi]));
+    group.items.sort((a,b)=>a.p.proposal_id-b.p.proposal_id).forEach(item=>{
+      const p=item.p,y=center+item.dy-shift;
+      const g=svgEl("g",{class:"point"+(selectedId===p.id?" is-selected":""),transform:`translate(${item.x},${y})`,role:"button",tabindex:0,"aria-label":pointAria(p),"aria-expanded":selectedId===p.id?"true":"false","aria-controls":"proposal-detail","data-proposal-id":p.id,"data-score":metric(p),"data-x":item.x,"data-y":y});
+      g.append(svgEl("rect",{x:-15,y:-9,width:30,height:18,rx:3,fill:"transparent",class:"hit-area"}));
+      g.append(svgEl("circle",{r:10,fill:"none",stroke:DARK[p.model],"stroke-width":1.2,class:"focus-ring"}));
+      if(isBest(p))g.append(svgEl("circle",{r:9.4,fill:"#fff",stroke:DARK[p.model],"stroke-width":1.5,class:"best-ring"}));
+      g.append(svgEl("circle",{r:6.3,fill:COLOR[p.model],stroke:"#fff","stroke-width":1,class:"mark"}));
+      g.addEventListener("pointerenter",e=>{pointerId=p.id;showTooltip(p,e.clientX,e.clientY)});
+      g.addEventListener("pointermove",e=>{if(pointerId===p.id)positionTooltip(e.clientX,e.clientY)});
+      g.addEventListener("pointerleave",()=>{pointerId=null;if(document.activeElement!==g)hideTooltip()});
+      g.addEventListener("focus",()=>{const box=g.getBoundingClientRect();showTooltip(p,box.left+box.width/2,box.top+box.height/2)});
+      g.addEventListener("blur",()=>{if(pointerId!==p.id)hideTooltip()});
+      g.addEventListener("click",()=>selectProposal(p.id));
+      g.addEventListener("keydown",e=>{
+        if(e.key==="Enter"||e.key===" "){e.preventDefault();selectProposal(p.id)}
+        if(e.key==="ArrowRight"||e.key==="ArrowLeft"){
+          e.preventDefault();const points=[...svg.querySelectorAll(".point")],idx=points.indexOf(g),step=e.key==="ArrowRight"?1:-1;points[(idx+step+points.length)%points.length].focus();
+        }
+        if(e.key==="Escape"){e.preventDefault();closeDetails(false);hideTooltip()}
+      });
+      svg.append(g);
+    });
+  });
+  svg.append(svgEl("text",{x:(c.left+c.width-c.right)/2,y:height-7,"text-anchor":"middle",class:"axis-label"},c.label));
+  c.host.replaceChildren(svg);
+  c.host.style.minHeight="0";
+}
+
+function renderCharts(){
+  const active=document.activeElement&&document.activeElement.getAttribute("data-proposal-id");
+  const charts=taskConfig.map(prepareChart);
+  const widthKey=charts.map(c=>c.width.toFixed(1)).join("/");
+  if(widthKey===lastWidth)return;
+  lastWidth=widthKey;
+  const rowHeights=MODELS.map((model,i)=>Math.max(80,Math.max(...charts.map(c=>c.groups[i].span))+30));
+  charts.forEach(c=>drawChart(c,rowHeights));
+  if(active){const el=document.querySelector(`[data-proposal-id="${active}"]`);if(el)el.focus()}
+}
+
+function showTooltip(p,x,y){
+  tooltip.replaceChildren(
+    makeEl("div",{class:"tip-meta"},`${p.model} · ${proposalLabel(p)}`),
+    makeEl("div",{class:"tip-title"},p.title)
+  );
+  const score=makeEl("div",{class:"tip-score"});
+  score.append(makeEl("strong",{},scoreText(p)),document.createTextNode(` ${metricName(p)}${isBest(p)?" · model best":""}`));
+  tooltip.append(score,makeEl("div",{class:"tip-action"},"Click or press Enter for details"));
+  tooltip.hidden=false;
+  positionTooltip(x,y);
+}
+function positionTooltip(x,y){
+  if(tooltip.hidden)return;
+  const pad=10,offset=15,w=tooltip.offsetWidth,h=tooltip.offsetHeight;
+  let left=x+offset,top=y-h-offset;
+  if(left+w>window.innerWidth-pad)left=x-w-offset;
+  if(left<pad)left=pad;
+  if(top<pad)top=y+offset;
+  if(top+h>window.innerHeight-pad)top=Math.max(pad,window.innerHeight-h-pad);
+  tooltip.style.left=`${left}px`;tooltip.style.top=`${top}px`;
+}
+function hideTooltip(){tooltip.hidden=true;tooltip.replaceChildren()}
+
+function selectProposal(id){
+  const p=byId.get(id);if(!p)return;
+  const alreadyOpen=selectedId===id&&!detailCard.hidden;
+  selectedId=id;hideTooltip();
+  document.querySelectorAll(".point").forEach(el=>{const active=el.getAttribute("data-proposal-id")===id;el.classList.toggle("is-selected",active);el.setAttribute("aria-expanded",String(active))});
+  if(alreadyOpen)return;
+  detailCard.style.setProperty("--detail-color",COLOR[p.model]);
+  const top=makeEl("div",{class:"detail-top"});
+  const close=makeEl("button",{type:"button",class:"close-detail","aria-label":"Close proposal details"},"×");
+  close.addEventListener("click",()=>closeDetails(true));
+  const meta=makeEl("div",{class:"detail-meta"});
+  [p.task,p.model,`Proposal ${proposalLabel(p)}`].forEach((text,i)=>{if(i)meta.append(makeEl("span",{class:"divider","aria-hidden":"true"},"/"));meta.append(makeEl("span",{},text))});
+  const title=makeEl("h3",{id:"detail-title",class:"detail-title"},p.title);
+  const score=makeEl("div",{class:"detail-score"});
+  score.append(makeEl("strong",{},scoreText(p)),document.createTextNode(metricName(p)));
+  if(isBest(p))score.append(makeEl("span",{class:"best-tag"},"Best within this model"));
+  top.append(close,meta,title,makeEl("p",{class:"detail-summary"},p.summary),score);
+  const more=makeEl("details",{class:"more-details"});
+  more.append(makeEl("summary",{},"Read proposal details"));
+  const body=makeEl("div",{class:"detail-body"});
+  body.append(makeEl("h4",{},"Proposed changes"));
+  const list=makeEl("ul");
+  (p.details||[]).forEach(text=>list.append(makeEl("li",{},text)));body.append(list);
+  if(p.rationale){body.append(makeEl("h4",{},"Proposed rationale"),makeEl("p",{},p.rationale))}
+  body.append(makeEl("p",{class:"source-line"},`Mechanism summary · ${p.source}`));
+  if(p.note)body.append(makeEl("p",{class:"source-note"},p.note));
+  if(p.excerpt){
+    const original=makeEl("details",{class:"original"});
+    original.append(makeEl("summary",{},"Read original proposal excerpt"));
+    const originalBody=makeEl("div",{class:"original-body"});
+    originalBody.append(makeEl("p",{class:"excerpt-label"},`${p.excerpt_source||"Appendix E.5"} · Model-generated proposal; its motivation is a hypothesis, not an independently verified explanation. Code changes are omitted in the source excerpt.`),makeEl("pre",{},p.excerpt));
+    original.append(originalBody);body.append(original);
+  }
+  more.append(body);detailCard.replaceChildren(top,more);detailCard.hidden=false;
+  liveStatus.textContent=`Opened ${p.task}, ${p.model} proposal ${proposalLabel(p)}: ${p.title}. Score ${scoreText(p)}.`;
+  // Bring details into view immediately. Animated scrolling would move tightly
+  // spaced targets underneath the pointer during a subsequent selection.
+  const box=detailCard.getBoundingClientRect();
+  if(box.top>window.innerHeight-90||box.bottom<0){detailCard.scrollIntoView({block:"nearest",behavior:"instant"})}
+}
+
+function closeDetails(returnFocus){
+  const previous=selectedId;selectedId=null;detailCard.hidden=true;detailCard.replaceChildren();
+  document.querySelectorAll(".point").forEach(el=>{el.classList.remove("is-selected");el.setAttribute("aria-expanded","false")});
+  liveStatus.textContent="Proposal details closed.";
+  if(returnFocus&&previous){const el=document.querySelector(`[data-proposal-id="${previous}"]`);if(el)el.focus()}
+}
+
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){hideTooltip();if(!detailCard.hidden)closeDetails(true)}});
+window.addEventListener("scroll",hideTooltip,{passive:true});
+window.addEventListener("blur",hideTooltip);
+const resizeObserver=new ResizeObserver(()=>{if(resizeFrame)cancelAnimationFrame(resizeFrame);resizeFrame=requestAnimationFrame(renderCharts)});
+taskConfig.forEach(c=>resizeObserver.observe(document.getElementById(c.host)));
+renderCharts();
+</script>
+</body>
+</html>
