@@ -1,6 +1,6 @@
 # PESTO project website
 
-Static GitHub Pages website for **Training LLMs to Guide Research by Studying Previous AI Research Papers**. No build step or runtime dependencies.
+Static GitHub Pages website for **Training LLMs to Guide Research by Studying AI Research Papers**. No build step or runtime dependencies.
 
 ## Preview
 
