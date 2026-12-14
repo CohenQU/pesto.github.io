@@ -23,7 +23,7 @@ The page reuses the Bulma layout and typography from the supplied MRT and RLAD s
 
 ## Publication updates
 
-The arXiv button intentionally says **coming soon** and is disabled. When the paper is available, replace that button in `index.html` with an anchor to its arXiv URL and add the identifier to the BibTeX. The citation currently links to the project site and does not invent an arXiv identifier.
+The arXiv button links to [the paper](https://arxiv.org/abs/2612.15445). The BibTeX includes the arXiv identifier `2612.15445` and links to the same abstract page.
 
 GitHub Pages can serve the repository root directly. `.nojekyll` disables Jekyll processing. All local paths are relative so the site works at `https://cohenqu.github.io/pesto.github.io/`.
 
