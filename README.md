@@ -23,6 +23,8 @@ The page reuses the Bulma layout and typography from the supplied MRT and RLAD s
 
 ## Publication updates
 
+The Hugging Face button is disabled and marked **coming soon**. Dataset and Graph Explorer links are withheld from the page and interactive walkthrough until release; local interactive figures remain available.
+
 The arXiv button links to [the paper](https://arxiv.org/abs/2612.15445). The BibTeX includes the arXiv identifier `2612.15445` and links to the same abstract page.
 
 GitHub Pages can serve the repository root directly. `.nojekyll` disables Jekyll processing. All local paths are relative so the site works at `https://cohenqu.github.io/pesto.github.io/`.
